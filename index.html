@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>α7 IV バルブタイマー</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font-family: -apple-system, "Hiragino Sans", sans-serif; background: #111; color: #eee; }
+  main { max-width: 480px; margin: 0 auto; padding: 16px 16px 40px; }
+  h1 { font-size: 18px; margin: 4px 0 12px; }
+  section { background: #1c1c1e; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  label { display: block; font-size: 13px; color: #aaa; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  input[type=number] { width: 100%; font-size: 22px; padding: 8px; border-radius: 8px; border: 1px solid #333; background: #000; color: #fff; text-align: center; }
+  .unit { font-size: 14px; color: #aaa; white-space: nowrap; }
+  button { width: 100%; font-size: 18px; padding: 14px; border: 0; border-radius: 10px; margin-top: 8px; color: #fff; background: #0a84ff; }
+  button:disabled { opacity: .35; }
+  #start { background: #30d158; font-size: 22px; }
+  #stop { background: #ff453a; font-size: 22px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .presets button { width: auto; flex: 1 0 22%; font-size: 14px; padding: 8px 0; margin: 0; background: #2c2c2e; }
+  #status { font-size: 14px; }
+  #count { font-size: 64px; font-variant-numeric: tabular-nums; text-align: center; margin: 4px 0; }
+  #shot { text-align: center; color: #aaa; font-size: 14px; min-height: 1.2em; }
+  .exposing #count { color: #ff453a; }
+  #log { font-family: ui-monospace, monospace; font-size: 11px; color: #888; max-height: 140px; overflow: auto; white-space: pre-wrap; }
+  .warn { font-size: 12px; color: #ffd60a; line-height: 1.5; }
+  #alarm { display: none; background: #ff453a; color: #fff; font-size: 17px; font-weight: bold; line-height: 1.5;
+           border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  #alarm.show { display: block; }
+</style>
+</head>
+<body>
+<main>
+  <h1>α7 IV バルブタイマー（Bluetooth）</h1>
+
+  <div id="alarm"></div>
+
+  <section>
+    <div id="status">未接続</div>
+    <button id="connect">カメラに接続</button>
+  </section>
+
+  <section>
+    <label>露光時間</label>
+    <div class="row">
+      <input id="min" type="number" min="0" max="999" value="0" inputmode="numeric"><span class="unit">分</span>
+      <input id="sec" type="number" min="0" max="59" value="30" inputmode="numeric"><span class="unit">秒</span>
+    </div>
+    <div class="presets">
+      <button data-s="30">30秒</button><button data-s="60">1分</button>
+      <button data-s="120">2分</button><button data-s="300">5分</button>
+    </div>
+
+    <label style="margin-top:12px">連続撮影（任意）</label>
+    <div class="row">
+      <input id="shots" type="number" min="1" max="999" value="1" inputmode="numeric"><span class="unit">枚</span>
+      <input id="gap" type="number" min="1" max="3600" value="3" inputmode="numeric"><span class="unit">秒間隔</span>
+    </div>
+  </section>
+
+  <section>
+    <div id="count">--:--</div>
+    <div id="shot"></div>
+    <button id="start" disabled>露光開始</button>
+    <button id="stop" disabled>中止（シャッターを閉じる）</button>
+  </section>
+
+  <section>
+    <p class="warn">
+      ・カメラは「M」モード・シャッタースピード「BULB」・<b>フォーカスはMF</b>にしてください（AFだとピントが合わずシャッターが切れないことがあります）。<br>
+      ・露光中は<b>このページを開いたまま、画面をロックしないで</b>ください。アプリが裏に回ると、終了の命令が送れずシャッターが開いたままになります。<br>
+      ・その場合は、カメラのシャッターボタンを押すか電源を切れば止まります。
+    </p>
+  </section>
+
+  <section>
+    <label>ログ</label>
+    <div id="log"></div>
+  </section>
+</main>
+
+<script>
+// Sony カメラ BLE リモート（RMT-P1BT 互換、有志の解析情報に基づく）
+const SERVICE = '8000ff00-ff00-ffff-ffff-ffffffffffff';
+const CMD_CHAR = '0000ff01-0000-1000-8000-00805f9b34fb';
+const NOTIFY_CHAR = '0000ff02-0000-1000-8000-00805f9b34fb';
+const CMD = {
+  focusUp: [0x01, 0x06], focusDown: [0x01, 0x07],
+  shutterUp: [0x01, 0x08], shutterDown: [0x01, 0x09],
+};
+
+const $ = id => document.getElementById(id);
+let device = null, cmdChar = null;
+let running = false, exposing = false, cancelRequested = false;
+let wakeLock = null, tickTimer = null;
+
+function log(msg) {
+  const t = new Date().toLocaleTimeString();
+  $('log').textContent = `${t} ${msg}\n` + $('log').textContent;
+}
+function setStatus(s) { $('status').textContent = s; }
+function hex(dv) { return [...new Uint8Array(dv.buffer)].map(b => b.toString(16).padStart(2, '0')).join(' '); }
+function fmt(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+function updateButtons() {
+  const connected = !!cmdChar;
+  $('start').disabled = !connected || running || exposing;
+  $('stop').disabled = !running && !exposing;
+  $('connect').textContent = connected ? '切断' : 'カメラに接続';
+}
+
+async function send(name) {
+  if (!cmdChar) throw new Error('未接続');
+  const data = new Uint8Array(CMD[name]);
+  if (cmdChar.writeValueWithResponse) await cmdChar.writeValueWithResponse(data);
+  else await cmdChar.writeValue(data);
+  log(`送信 ${name}`);
+}
+
+// 選択済みのカメラに GATT 接続して命令用の特性を取得（再接続にも使う）
+async function setupGatt() {
+  const server = await device.gatt.connect();
+  const service = await server.getPrimaryService(SERVICE);
+  cmdChar = await service.getCharacteristic(CMD_CHAR);
+  try {
+    const n = await service.getCharacteristic(NOTIFY_CHAR);
+    await n.startNotifications();
+    n.addEventListener('characteristicvaluechanged', e => log(`カメラ通知 ${hex(e.target.value)}`));
+  } catch (e) { log('通知は使えません（動作には影響なし）'); }
+}
+
+function showAlarm(msg) { $('alarm').innerHTML = msg; $('alarm').classList.add('show'); }
+function hideAlarm() { $('alarm').classList.remove('show'); }
+
+async function connect() {
+  if (!navigator.bluetooth) {
+    alert('このブラウザは Web Bluetooth に対応していません。iPhone では「Bluefy」などの対応ブラウザで開いてください。');
+    return;
+  }
+  try {
+    setStatus('カメラを選択してください…');
+    device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: [SERVICE],
+    });
+    device.addEventListener('gattserverdisconnected', onDisconnected);
+    setStatus(`接続中: ${device.name || '(名前なし)'}`);
+    await setupGatt();
+    setStatus(`接続済み: ${device.name || '(名前なし)'}`);
+    log('接続しました');
+  } catch (e) {
+    setStatus('未接続');
+    log(`接続失敗: ${e.message}`);
+    cmdChar = null;
+  }
+  updateButtons();
+}
+
+function onDisconnected() {
+  cmdChar = null;
+  setStatus('切断されました');
+  log('切断されました');
+  if (running) { cancelRequested = true; }
+  if (exposing) {
+    showAlarm('露光中に接続が切れました。再接続してシャッターを閉じます…<br>閉じられない場合はカメラのシャッターボタンを押してください。');
+  }
+  updateButtons();
+}
+
+async function disconnect() {
+  if (running) return;
+  if (device && device.gatt.connected) device.gatt.disconnect();
+}
+
+// 中止で早く起きられる待機
+function wait(ms) {
+  return new Promise(resolve => {
+    const end = Date.now() + ms;
+    const loop = () => {
+      if (cancelRequested || Date.now() >= end) return resolve();
+      setTimeout(loop, Math.min(100, end - Date.now()));
+    };
+    loop();
+  });
+}
+
+function startTick(end, label) {
+  clearInterval(tickTimer);
+  const draw = () => { $('count').textContent = fmt(end - Date.now()); };
+  draw();
+  $('shot').textContent = label;
+  tickTimer = setInterval(draw, 200);
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// シャッターを閉じる。失敗したら再接続も試しながら数回やり直す
+async function closeShutter() {
+  if (!exposing) return true;
+  const TRIES = 5;
+  for (let t = 1; t <= TRIES; t++) {
+    try {
+      if (!cmdChar || !device.gatt.connected) {
+        log(`再接続を試みます（${t}/${TRIES}）`);
+        await setupGatt();
+        setStatus(`接続済み: ${device.name || '(名前なし)'}`);
+        updateButtons();
+      }
+      await send('shutterUp');
+      try { await send('focusUp'); } catch (e) {}
+      exposing = false;
+      document.body.classList.remove('exposing');
+      hideAlarm();
+      return true;
+    } catch (e) {
+      log(`閉じる命令の送信失敗（${t}/${TRIES}）: ${e.message}`);
+      await sleep(500 * t);
+    }
+  }
+  // 閉じられなかった：露光中扱いのまま、利用者に知らせる
+  showAlarm('⚠ シャッターを閉じられませんでした。<br>カメラのシャッターボタンを押して露光を止めてください。<br>（「中止」ボタンで閉じる命令を再送できます。カメラ側で止めたら、ここ＝「警告を消す」をタップ）');
+  if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+  return false;
+}
+
+async function run() {
+  const exposure = ((+$('min').value || 0) * 60 + (+$('sec').value || 0)) * 1000;
+  const shots = Math.max(1, +$('shots').value || 1);
+  const gap = Math.max(1, +$('gap').value || 1) * 1000;
+  if (exposure < 1000) { alert('露光時間は1秒以上にしてください'); return; }
+
+  running = true; cancelRequested = false; updateButtons();
+  try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+
+  try {
+    for (let i = 1; i <= shots && !cancelRequested; i++) {
+      // 送信前から露光中扱いにする（送信エラーでも実際は押されている場合に備える）
+      exposing = true;
+      document.body.classList.add('exposing');
+      await send('focusDown');
+      await send('shutterDown');
+      const end = Date.now() + exposure;
+      log(`露光開始 ${i}/${shots}`);
+      startTick(end, `露光中 ${i}/${shots}`);
+      await wait(end - Date.now());
+      if (!(await closeShutter())) { cancelRequested = true; break; }
+      log(cancelRequested ? '中止しました' : `露光終了 ${i}/${shots}`);
+
+      if (i < shots && !cancelRequested) {
+        const next = Date.now() + gap;
+        startTick(next, `次の撮影まで（${i + 1}/${shots}）`);
+        await wait(gap);
+      }
+    }
+  } catch (e) {
+    log(`エラー: ${e.message}`);
+    await closeShutter();
+  }
+
+  clearInterval(tickTimer);
+  $('count').textContent = '--:--';
+  $('shot').textContent = cancelRequested ? '中止しました' : '完了';
+  running = false;
+  if (wakeLock) { try { await wakeLock.release(); } catch (e) {} wakeLock = null; }
+  updateButtons();
+}
+
+$('connect').onclick = () => (cmdChar ? disconnect() : connect());
+$('start').onclick = run;
+$('stop').onclick = async () => {
+  if (running) { cancelRequested = true; return; }
+  // 撮影処理は終わったが閉じられていない：閉じる命令をもう一度試す
+  if (exposing) { $('stop').disabled = true; await closeShutter(); updateButtons(); }
+};
+$('alarm').onclick = () => {
+  if (!$('alarm').textContent.includes('警告を消す')) return;
+  if (!confirm('カメラ側で露光を止めましたか？\n（「OK」で警告を消し、次の撮影ができるようになります）')) return;
+  exposing = false;
+  document.body.classList.remove('exposing');
+  hideAlarm();
+  updateButtons();
+};
+document.querySelectorAll('.presets button').forEach(b => b.onclick = () => {
+  const s = +b.dataset.s;
+  $('min').value = Math.floor(s / 60); $('sec').value = s % 60;
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && exposing) log('警告: 露光中にページが裏に回りました');
+});
+updateButtons();
+</script>
+</body>
+</html>
