@@ -12,7 +12,12 @@
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; font-family: -apple-system, "Hiragino Sans", sans-serif; background: #111; color: #eee; }
-  main { max-width: 480px; margin: 0 auto; padding: 16px 16px 40px; }
+  main { max-width: 480px; margin: 0 auto; padding: 16px 16px 40px;
+         /* 全画面表示でノッチやホームバーに重ならないように */
+         padding-top: max(16px, env(safe-area-inset-top));
+         padding-bottom: max(40px, env(safe-area-inset-bottom));
+         padding-left: max(16px, env(safe-area-inset-left));
+         padding-right: max(16px, env(safe-area-inset-right)); }
   h1 { font-size: 18px; margin: 4px 0 12px; }
   section { background: #1c1c1e; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
   label { display: block; font-size: 13px; color: #aaa; margin-bottom: 6px; }
