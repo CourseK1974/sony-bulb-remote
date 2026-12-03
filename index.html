@@ -203,31 +203,59 @@ function startTick(end, label) {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// シャッターを閉じる。失敗したら再接続も試しながら数回やり直す
+// α7 IV ヘルプガイド：Bluetoothリモコンでは「シャッターボタンを押すとバルブ撮影開始、
+// もう一度押すと終了」。押しっぱなしではなく、1回押し（クリック）で開始・終了を切り替える。
+// downState: 'none' = 押す命令は届いていない / 'sent' = 届いた / 'unknown' = 送信エラー（届いたか不明）
+async function click() {
+  const r = { downState: 'none' };
+  await send('focusDown');
+  try { await send('shutterDown'); r.downState = 'sent'; }
+  catch (e) { r.downState = 'unknown'; e.click = r; throw e; }
+  await sleep(150);
+  try { await send('shutterUp'); } catch (e) { e.click = r; throw e; }
+  try { await send('focusUp'); } catch (e) {}
+  return r;
+}
+
+async function ensureConnected(t, tries) {
+  if (cmdChar && device.gatt.connected) return;
+  log(`再接続を試みます（${t}/${tries}）`);
+  await setupGatt();
+  setStatus(`接続済み: ${device.name || '(名前なし)'}`);
+  updateButtons();
+}
+
+const ALARM_HELP = '<br>カメラ側で露光を止めたら、ここ＝「警告を消す」をタップ。<br>（「中止」ボタンでもう一度「押す」を送れます。ただし露光が止まっている時に押すと新しい露光が始まります）';
+
+// シャッターを閉じる（＝もう一度押す）。「押す」が届く前の失敗だけ、再接続しながらやり直す。
+// 「押す」が届いた／届いたか分からない後に再度押すと、露光が再開してしまうので押し直さない。
 async function closeShutter() {
   if (!exposing) return true;
   const TRIES = 5;
   for (let t = 1; t <= TRIES; t++) {
+    let r = null;
     try {
-      if (!cmdChar || !device.gatt.connected) {
-        log(`再接続を試みます（${t}/${TRIES}）`);
-        await setupGatt();
-        setStatus(`接続済み: ${device.name || '(名前なし)'}`);
-        updateButtons();
-      }
-      await send('shutterUp');
-      try { await send('focusUp'); } catch (e) {}
+      await ensureConnected(t, TRIES);
+      await click();
       exposing = false;
       document.body.classList.remove('exposing');
       hideAlarm();
       return true;
     } catch (e) {
+      r = e.click;
       log(`閉じる命令の送信失敗（${t}/${TRIES}）: ${e.message}`);
+      if (r && r.downState !== 'none') {
+        // 押す命令は届いた（かもしれない）。指を離す命令だけ送っておき、判断は利用者に任せる
+        try { await ensureConnected(t, TRIES); await send('shutterUp'); await send('focusUp'); } catch (e2) {}
+        showAlarm('⚠ 終了の命令が届いたか確認できませんでした。<br>カメラの画面で露光が終わっているか確認してください。' + ALARM_HELP);
+        if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+        return false;
+      }
       await sleep(500 * t);
     }
   }
   // 閉じられなかった：露光中扱いのまま、利用者に知らせる
-  showAlarm('⚠ シャッターを閉じられませんでした。<br>カメラのシャッターボタンを押して露光を止めてください。<br>（「中止」ボタンで閉じる命令を再送できます。カメラ側で止めたら、ここ＝「警告を消す」をタップ）');
+  showAlarm('⚠ シャッターを閉じられませんでした。<br>カメラのシャッターボタンを押して露光を止めてください。' + ALARM_HELP);
   if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
   return false;
 }
@@ -246,8 +274,22 @@ async function run() {
       // 送信前から露光中扱いにする（送信エラーでも実際は押されている場合に備える）
       exposing = true;
       document.body.classList.add('exposing');
-      await send('focusDown');
-      await send('shutterDown');
+      try {
+        await click();
+      } catch (e) {
+        const r = e.click;
+        if (!r || r.downState === 'none') {
+          // 押す命令は届いていない → 露光は始まっていない
+          exposing = false;
+          document.body.classList.remove('exposing');
+          throw e;
+        }
+        // 押す命令は届いた（かもしれない）→ 露光が始まったか不明。自動では押さず知らせる
+        log(`開始命令の途中でエラー: ${e.message}`);
+        showAlarm('⚠ 露光が始まったか確認できませんでした。<br>カメラの画面を確認してください。' + ALARM_HELP);
+        cancelRequested = true;
+        break;
+      }
       const end = Date.now() + exposure;
       log(`露光開始 ${i}/${shots}`);
       startTick(end, `露光中 ${i}/${shots}`);
