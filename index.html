@@ -18,6 +18,10 @@
   label { display: block; font-size: 13px; color: #aaa; margin-bottom: 6px; }
   .row { display: flex; gap: 8px; align-items: center; }
   input[type=number] { width: 100%; font-size: 22px; padding: 8px; border-radius: 8px; border: 1px solid #333; background: #000; color: #fff; text-align: center; }
+  input.drag { touch-action: none; -webkit-user-select: none; user-select: none; cursor: ns-resize;
+               font-size: 30px; padding: 14px 8px; }
+  input.drag.dragging { border-color: #0a84ff; background: #0a1a2e; }
+  .hint { font-size: 12px; color: #777; margin: 6px 0 0; }
   .unit { font-size: 14px; color: #aaa; white-space: nowrap; }
   button { width: 100%; font-size: 18px; padding: 14px; border: 0; border-radius: 10px; margin-top: 8px; color: #fff; background: #0a84ff; }
   button:disabled { opacity: .35; }
@@ -53,6 +57,7 @@
       <input id="min" type="number" min="0" max="999" value="0" inputmode="numeric"><span class="unit">分</span>
       <input id="sec" type="number" min="0" max="59" value="30" inputmode="numeric"><span class="unit">秒</span>
     </div>
+    <p class="hint">数字の上で指を上下に動かすと変わります（上で増える・下で減る）。タップするとキーボードで入力できます。</p>
     <div class="presets">
       <button data-s="30">30秒</button><button data-s="60">1分</button>
       <button data-s="120">2分</button><button data-s="300">5分</button>
@@ -335,6 +340,50 @@ document.querySelectorAll('.presets button').forEach(b => b.onclick = () => {
   const s = +b.dataset.s;
   $('min').value = Math.floor(s / 60); $('sec').value = s % 60;
 });
+// 数字欄を指で上下にドラッグして値を変える（上＝増、下＝減）。タップだけなら通常どおりキーボード入力。
+const STEP_PX = 14;   // この距離ごとに1ずつ変わる
+function clampInput(el, v) {
+  const min = +el.min, max = +el.max;
+  return Math.min(max, Math.max(min, v));
+}
+function bumpSeconds(delta) {
+  // 秒は 59→0 で分に繰り上げ、0→59 で分から繰り下げ
+  let total = (+$('min').value || 0) * 60 + (+$('sec').value || 0) + delta;
+  total = Math.max(0, Math.min(999 * 60 + 59, total));
+  $('min').value = Math.floor(total / 60);
+  $('sec').value = total % 60;
+}
+function attachDrag(el, onStep) {
+  el.classList.add('drag');
+  let startY = null, applied = 0, moved = false;
+  el.addEventListener('pointerdown', e => {
+    startY = e.clientY; applied = 0; moved = false;
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener('pointermove', e => {
+    if (startY === null) return;
+    const steps = Math.trunc((startY - e.clientY) / STEP_PX);
+    if (!moved && Math.abs(startY - e.clientY) > 6) {
+      moved = true; el.classList.add('dragging');
+      if (document.activeElement === el) el.blur();
+    }
+    if (steps !== applied) { onStep(steps - applied); applied = steps; }
+  });
+  const end = e => {
+    if (startY === null) return;
+    startY = null; el.classList.remove('dragging');
+    if (moved) e.preventDefault();
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  // ドラッグ後に click → フォーカス（キーボード表示）が起きないようにする
+  el.addEventListener('click', e => { if (moved) { e.preventDefault(); el.blur(); moved = false; } });
+}
+attachDrag($('sec'), d => bumpSeconds(d));
+attachDrag($('min'), d => bumpSeconds(d * 60));
+attachDrag($('shots'), d => { $('shots').value = clampInput($('shots'), (+$('shots').value || 1) + d); });
+attachDrag($('gap'), d => { $('gap').value = clampInput($('gap'), (+$('gap').value || 1) + d); });
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && exposing) log('警告: 露光中にページが裏に回りました');
 });
