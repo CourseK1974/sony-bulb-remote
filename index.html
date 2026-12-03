@@ -278,6 +278,7 @@ async function closeShutter() {
 }
 
 async function run() {
+  bumpSeconds(0);  // 範囲外の手入力を整えてから読む
   const exposure = ((+$('min').value || 0) * 60 + (+$('sec').value || 0)) * 1000;
   const shots = Math.max(1, +$('shots').value || 1);
   const gap = Math.max(1, +$('gap').value || 1) * 1000;
@@ -361,7 +362,7 @@ function clampInput(el, v) {
 function bumpSeconds(delta) {
   // 秒は 59→0 で分に繰り上げ、0→59 で分から繰り下げ
   let total = (+$('min').value || 0) * 60 + (+$('sec').value || 0) + delta;
-  total = Math.max(0, Math.min(999 * 60 + 59, total));
+  total = Math.max(0, Math.min(999 * 60 + 59, Math.round(total)));
   $('min').value = Math.floor(total / 60);
   $('sec').value = total % 60;
 }
@@ -370,7 +371,7 @@ function attachDrag(el, onStep) {
   let startY = null, applied = 0, moved = false;
   el.addEventListener('pointerdown', e => {
     startY = e.clientY; applied = 0; moved = false;
-    el.setPointerCapture(e.pointerId);
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
   });
   el.addEventListener('pointermove', e => {
     if (startY === null) return;
@@ -391,6 +392,11 @@ function attachDrag(el, onStep) {
   // ドラッグ後に click → フォーカス（キーボード表示）が起きないようにする
   el.addEventListener('click', e => { if (moved) { e.preventDefault(); el.blur(); moved = false; } });
 }
+// キーボードで入れた値も範囲内に整える（秒60以上は分へ繰り上げ）
+['min', 'sec'].forEach(id => $(id).addEventListener('change', () => bumpSeconds(0)));
+['shots', 'gap'].forEach(id => $(id).addEventListener('change', () => {
+  $(id).value = clampInput($(id), Math.round(+$(id).value || +$(id).min));
+}));
 attachDrag($('sec'), d => bumpSeconds(d));
 attachDrag($('min'), d => bumpSeconds(d * 60));
 attachDrag($('shots'), d => { $('shots').value = clampInput($('shots'), (+$('shots').value || 1) + d); });
