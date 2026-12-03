@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>使い方 | α series Bluetooth バルブタイマー</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font-family: -apple-system, "Hiragino Sans", sans-serif; background: #111; color: #eee; line-height: 1.75; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px;
+         padding-top: max(16px, env(safe-area-inset-top));
+         padding-bottom: max(40px, env(safe-area-inset-bottom)); }
+  h1 { font-size: 22px; line-height: 1.4; margin: 8px 0 4px; }
+  .sub { color: #aaa; font-size: 14px; margin: 0 0 16px; }
+  h2 { font-size: 19px; margin: 28px 0 10px; padding-left: 10px; border-left: 5px solid #ff453a; }
+  h3 { font-size: 16px; margin: 18px 0 6px; color: #fff; }
+  section { background: #1c1c1e; border-radius: 12px; padding: 4px 16px 12px; margin-bottom: 12px; }
+  p { margin: 8px 0; }
+  ol, ul { padding-left: 1.4em; margin: 8px 0; }
+  li { margin: 6px 0; }
+  b { color: #fff; }
+  .key { display: inline-block; background: #2c2c2e; border: 1px solid #444; border-radius: 6px; padding: 0 7px; font-size: 14px; white-space: nowrap; }
+  .btn { display: inline-block; border-radius: 8px; padding: 1px 10px; font-size: 14px; color: #fff; white-space: nowrap; }
+  .blue { background: #0a84ff; } .green { background: #30d158; color: #000; } .red { background: #ff453a; }
+  .box { border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: 15px; }
+  .tip { background: #0a2a17; border: 1px solid #1f6b3a; }
+  .warn { background: #2e2408; border: 1px solid #8a6d10; }
+  .danger { background: #3a0f0c; border: 1px solid #a8322a; }
+  .box b:first-child { display: block; margin-bottom: 2px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  th, td { border: 1px solid #333; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #2c2c2e; white-space: nowrap; }
+  nav a, a { color: #64d2ff; }
+  nav ol { columns: 2; column-gap: 20px; font-size: 14px; }
+  .q { font-weight: bold; color: #fff; margin-top: 14px; }
+  .back { display: block; text-align: center; margin: 24px 0 8px; padding: 14px; background: #0a84ff; color: #fff; border-radius: 10px; text-decoration: none; font-size: 17px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>α series Bluetooth バルブタイマー<br>使い方ガイド</h1>
+  <p class="sub">iPhoneを「時間を決められるリモコン」にして、ソニーのカメラで長い時間シャッターを開けたまま撮る道具です。</p>
+
+  <nav>
+    <ol>
+      <li><a href="#what">これは何？</a></li>
+      <li><a href="#need">用意するもの</a></li>
+      <li><a href="#first">最初の1回だけやること</a></li>
+      <li><a href="#camera">撮る前のカメラ設定</a></li>
+      <li><a href="#shoot">撮ってみよう</a></li>
+      <li><a href="#multi">何枚も続けて撮る</a></li>
+      <li><a href="#care">気をつけること</a></li>
+      <li><a href="#trouble">困ったとき</a></li>
+      <li><a href="#words">ことばの説明</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="what">1. これは何？</h2>
+  <section>
+    <p>カメラのシャッタースピードは、ふつう<b>最長30秒</b>までしか選べません。それより長く開けたいときに使うのが<b>「バルブ（BULB）撮影」</b>です。</p>
+    <p>バルブ撮影は「シャッターボタンを押したら開く、もう一度押したら閉じる」というしくみです。でも、手で押すとカメラがぶれるし、何分たったかを数えるのも大変です。</p>
+    <p>このアプリを使うと、<b>iPhoneが決めた時間ぴったりにシャッターを開けて、閉じてくれます</b>。カメラにはさわらないので、ぶれません。</p>
+    <div class="tip"><b>💡 こんな写真に向いています</b>
+      星の動きを線にする（星の軌跡）、夜の車のライトを光の線にする、花火、夜景、水の流れをなめらかにする など。</div>
+  </section>
+
+  <h2 id="need">2. 用意するもの</h2>
+  <section>
+    <ul>
+      <li><b>iPhone</b></li>
+      <li><b>「Bluefy」というアプリ</b>（App Storeで無料）<br>
+        ※iPhoneの<b>Safariでは動きません</b>。SafariはBluetoothを使うページに対応していないからです。</li>
+      <li><b>ソニーのカメラ</b>（Bluetoothリモコンに対応しているもの）<br>
+        例：α7 IV、α7 III（本体ソフトVer.3.00以降）、α7R III、α7R IV/V、α7S III、α7C、α7C II、α1、α9 II/III、α6100、α6400、α6600、α6700、ZV-E10、ZV-E1 など</li>
+      <li><b>三脚</b>（長い時間シャッターを開けるので必須です）</li>
+    </ul>
+    <div class="warn"><b>⚠ 対応していないカメラ</b>
+      α7 II、α6000、α6300、α6500 など古い機種は、Bluetoothリモコンの機能がないので使えません。くわしくは<a href="https://www.sony.net/dics/p1bt/?id=hg_acc">ソニーの対応機種一覧</a>で確認してください。</div>
+    <p style="font-size:14px;color:#aaa">このガイドのメニューの名前は <b>α7 IV</b> のものです。ほかの機種では名前や場所が少しちがうことがあります。</p>
+  </section>
+
+  <h2 id="first">3. 最初の1回だけやること</h2>
+  <section>
+    <h3>① iPhoneの準備</h3>
+    <ol>
+      <li>App Storeで<b>「Bluefy」</b>をインストールします。</li>
+      <li>Bluefyを開いて、下の検索欄に<br><span class="key">coursek1974.github.io/sony-bulb-remote</span><br>と入力して開きます。</li>
+      <li>ページが開いたら、右下の <span class="key">≡</span> からブックマークに登録しておくと、次から簡単に開けます。</li>
+      <li>iPhoneの設定で<b>Bluetoothをオン</b>にしておきます。</li>
+    </ol>
+
+    <h3>② カメラとiPhoneをペアリング（つなぐ登録）する</h3>
+    <ol>
+      <li>カメラで <span class="key">MENU</span> →（ネットワーク）→ <span class="key">Bluetooth</span> → <span class="key">Bluetooth機能</span> を <b>「入」</b> にします。</li>
+      <li>同じ場所の <span class="key">Bluetoothリモコン</span> を <b>「入」</b> にします。<br>
+        初めてのときは、ここでカメラが<b>「ペアリング待ち」</b>の画面になります。<br>
+        ならなかったら <span class="key">Bluetooth</span> → <span class="key">ペアリング</span> を選びます。</li>
+      <li>iPhoneのBluefyでアプリのページを開き、<span class="btn blue">カメラに接続</span> を押します。</li>
+      <li>出てきた一覧から<b>カメラの名前</b>（α7 IVなら「ILCE-7M4」）を選びます。</li>
+      <li>カメラに確認の画面が出たら <span class="key">OK</span> を選びます。iPhoneに「ペアリングしますか？」と出たら許可します。</li>
+      <li>アプリの上の表示が <b>「接続済み：ILCE-7M4」</b> になれば成功です！</li>
+    </ol>
+    <div class="tip"><b>💡 2回目からは</b>
+      カメラの <span class="key">Bluetoothリモコン</span> が「入」になっていれば、アプリの <span class="btn blue">カメラに接続</span> を押してカメラを選ぶだけでつながります。</div>
+  </section>
+
+  <h2 id="camera">4. 撮る前のカメラ設定</h2>
+  <section>
+    <p>毎回、撮る前にここを確認しましょう。<b>どれか1つでもちがうと、うまく撮れません。</b></p>
+    <table>
+      <tr><th>どこ</th><th>こうする</th></tr>
+      <tr><td>静止画/動画/S&amp;Q<br>切換ダイヤル</td><td><b>静止画</b>（カメラのマーク）</td></tr>
+      <tr><td>モードダイヤル</td><td><b>M</b>（マニュアル）</td></tr>
+      <tr><td>シャッタースピード</td><td><b>BULB</b>（後ろのダイヤルを左に回していくと、30″のさらに先に出てきます）</td></tr>
+      <tr><td>ピント</td><td><b>MF</b>（マニュアルフォーカス）。先にピントを合わせておきます。</td></tr>
+      <tr><td>ドライブモード</td><td><b>1枚撮影</b></td></tr>
+      <tr><td>シャッター方式</td><td><b>電子シャッター以外</b>（オートかメカシャッター）</td></tr>
+      <tr><td>インターバル撮影</td><td><b>切</b></td></tr>
+    </table>
+    <div class="warn"><b>⚠ BULBが出てこないときは</b>
+      ドライブモードが「連続撮影」や「ブラケット」になっている、シャッター方式が「電子シャッター」になっている、インターバル撮影が「入」になっている、のどれかです。直すとBULBが選べるようになります。</div>
+    <div class="tip"><b>💡 なぜMFにするの？</b>
+      AF（オートフォーカス）だと、暗い場所ではピントが合わず、シャッターが切れないことがあるからです。星なら、拡大表示してピントを合わせてからMFにしましょう。</div>
+    <p>絞り（F値）とISO感度は、撮りたいものに合わせて自分で決めます。ISOは低め（100〜400くらい）にすると、ざらざら（ノイズ）が少なくなります。</p>
+  </section>
+
+  <h2 id="shoot">5. 撮ってみよう</h2>
+  <section>
+    <ol>
+      <li>カメラを三脚にしっかり固定して、構図とピントを決めます。</li>
+      <li>アプリで <span class="btn blue">カメラに接続</span> を押して、「接続済み」にします。</li>
+      <li><b>露光時間</b>（シャッターを開けておく時間）を決めます。
+        <ul>
+          <li><b>数字の上を指で上下になぞる</b>と変わります（上で増える・下で減る）。</li>
+          <li>数字を<b>タップ</b>すると、キーボードで入力できます。</li>
+          <li><span class="key">30秒</span> <span class="key">1分</span> <span class="key">2分</span> <span class="key">5分</span> のボタンでもすぐ選べます。</li>
+        </ul></li>
+      <li><b>連続撮影</b>の枚数が <b>「1」</b> になっていることを確認します（1枚だけ撮るとき）。</li>
+      <li><span class="btn green">露光開始</span> を押します。<br>
+        → シャッターが開いて、数字が<b>赤くなってカウントダウン</b>が始まります。</li>
+      <li>0になると自動でシャッターが閉じます。カメラの画面で写真を確認しましょう。</li>
+    </ol>
+    <div class="tip"><b>💡 途中でやめたいときは</b>
+      <span class="btn red">中止</span> を押すと、すぐにシャッターを閉じます。</div>
+    <div class="tip"><b>💡 撮ったあと、しばらく次が撮れないときは</b>
+      カメラの「長秒時ノイズ低減」が「入」だと、撮ったあとに<b>露光と同じくらいの時間</b>、カメラが写真をきれいにする処理をします。その間は待ちましょう。</div>
+  </section>
+
+  <h2 id="multi">6. 何枚も続けて撮る</h2>
+  <section>
+    <p>同じ露光を何回もくり返したいときは、<b>「連続撮影」</b>を使います。</p>
+    <ul>
+      <li><b>枚数</b>：何枚撮るか</li>
+      <li><b>秒間隔</b>：1枚撮り終わってから、次を撮り始めるまで何秒あけるか</li>
+    </ul>
+    <p>例：露光 <b>30秒</b>・枚数 <b>20</b>・間隔 <b>3秒</b> にすると、30秒の写真を20枚、3秒ずつあけて撮ります。あとでパソコンで重ねると、星の軌跡の写真が作れます。</p>
+    <div class="warn"><b>⚠ 長秒時ノイズ低減に注意</b>
+      「入」のままだと、処理中に次の撮影が始まってしまい、うまく撮れません。連続撮影のときは<b>「切」</b>にするか、間隔を露光時間より長くしましょう。</div>
+  </section>
+
+  <h2 id="care">7. 気をつけること（大事！）</h2>
+  <section>
+    <div class="danger"><b>🚫 露光中は、iPhoneの画面を消したり、ほかのアプリに切り替えたりしない</b>
+      アプリが止まってしまい、「シャッターを閉じる」命令が送れなくなります。シャッターが開いたままになってしまいます。</div>
+    <ul>
+      <li>もしシャッターが開いたままになったら、<b>カメラのシャッターボタンを1回押す</b>と止まります。</li>
+      <li>アプリに<b>赤い警告</b>が出たら、カメラの画面を見て、露光が止まっているか確認してください。止まっていたら、警告をタップして消します。</li>
+      <li>iPhoneとカメラは<b>近く</b>に置きましょう。間に人や金属があると、電波が届きにくくなります。</li>
+      <li>長い時間撮るときは、カメラとiPhoneの<b>電池の残り</b>を確認しましょう。</li>
+      <li><b>太陽にカメラを向けたまま</b>長い時間シャッターを開けないでください。カメラが壊れることがあります。</li>
+      <li>使い終わったら、カメラの <span class="key">Bluetoothリモコン</span> を「切」にしておくと電池が長持ちします（「入」の間はカメラの節電機能が使えません）。</li>
+    </ul>
+  </section>
+
+  <h2 id="trouble">8. 困ったとき</h2>
+  <section>
+    <p class="q">Q. 「カメラに接続」を押しても、一覧にカメラが出てこない</p>
+    <ul>
+      <li>カメラの <span class="key">Bluetooth機能</span> と <span class="key">Bluetoothリモコン</span> が「入」か確認。</li>
+      <li>初めてのときは、カメラが<b>ペアリング待ち</b>の画面になっているか確認。</li>
+      <li>カメラの <span class="key">機内モード</span> が「切」か確認。</li>
+      <li>スマホ用アプリ「Creators' App」とつながっていたら、そのアプリを終了してみる。</li>
+    </ul>
+
+    <p class="q">Q. 「このブラウザは Web Bluetooth に対応していません」と出る</p>
+    <ul><li>Safariで開いています。<b>Bluefy</b>で開き直してください。</li></ul>
+
+    <p class="q">Q. つながったのに、シャッターが切れない</p>
+    <ul>
+      <li>ピントが <b>MF</b> になっているか確認。</li>
+      <li>シャッタースピードが <b>BULB</b> になっているか確認。</li>
+      <li>カメラが写真の処理中（ノイズ低減中など）でないか確認。</li>
+    </ul>
+
+    <p class="q">Q. BULBにできない</p>
+    <ul><li><a href="#camera">「4. 撮る前のカメラ設定」</a>の「BULBが出てこないときは」を見てください。</li></ul>
+
+    <p class="q">Q. 何度やってもつながらない</p>
+    <ul><li>カメラの <span class="key">Bluetooth</span> → <span class="key">ペアリング済み機器管理</span> で登録を一度消して、<a href="#first">「3. 最初の1回だけやること」</a>からやり直してください。</li></ul>
+
+    <p class="q">Q. ページの一番下の「ログ」って何？</p>
+    <ul><li>アプリが何をしたかの記録です。ふだんは見なくて大丈夫。うまく動かないとき、ここをスクリーンショットして詳しい人に見せると、原因がわかりやすくなります。</li></ul>
+  </section>
+
+  <h2 id="words">9. ことばの説明</h2>
+  <section>
+    <table>
+      <tr><th>露光（ろこう）</th><td>シャッターを開けて、センサーに光を当てること。長いほど明るく写ります。</td></tr>
+      <tr><th>バルブ（BULB）</th><td>シャッターを開けている時間を、自分で好きなだけ決められる設定。</td></tr>
+      <tr><th>MF / AF</th><td>MF＝ピントを手で合わせる。AF＝カメラが自動で合わせる。</td></tr>
+      <tr><th>ペアリング</th><td>カメラとiPhoneを「この2台はつないでいいよ」と登録すること。最初の1回だけ。</td></tr>
+      <tr><th>Bluetooth</th><td>近くの機械どうしを線なしでつなぐ無線のしくみ。</td></tr>
+      <tr><th>ノイズ</th><td>写真のざらざら。暗い場所や長い露光、高いISOで出やすくなります。</td></tr>
+    </table>
+  </section>
+
+  <a class="back" href="./">← バルブタイマーにもどる</a>
+</main>
+</body>
+</html>
