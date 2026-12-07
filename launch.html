@@ -28,23 +28,29 @@
 </main>
 <script>
   const go = () => { location.href = document.getElementById('go').href; };
-  let switched = false;
 
-  // ホーム画面ボタンから開かれたら、すぐ Bluefy に切り替える
-  go();
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { switched = true; return; }
-    if (!switched) return;
-    // 戻ってきたとき：閉じてよいことを案内する
+  // 「閉じて大丈夫」の案内。iPhone のアプリ切替画面は、画面を離れた瞬間の様子を写真のように残すので、
+  // Bluefy に切り替わる前に表示を変えておく
+  function showDone() {
     document.getElementById('msg').innerHTML =
       '<b style="color:#fff">Bluefy に切り替えました。</b><br>この画面は閉じて大丈夫です。<br>' +
       '<span style="font-size:13px">（画面の下から上にスワイプして止め、この画面を上にはじくと消せます）</span>';
     document.getElementById('help').innerHTML =
-      'バルブタイマーに戻るときは、上のボタンを押してください。';
-    // ホーム画面のボタンをもう一度押したときもこの画面が再開されるので、少し見せてから Bluefy へ切り替え直す
-    setTimeout(() => { if (!document.hidden) go(); }, 1500);
+      'Bluefy が開かなかったときや、バルブタイマーに戻るときは、上のボタンを押してください。<br>' +
+      'Bluefy が入っていない場合は <a href="setup.html">セットアップ</a> へ。';
+  }
+
+  // ホーム画面ボタンから開かれたら、案内に切り替えてから Bluefy を開く
+  showDone();
+  requestAnimationFrame(() => setTimeout(go, 50));
+
+  // ホーム画面のボタンをもう一度押すと、この画面が（読み込み直さずに）再開されるので、少し見せてから Bluefy へ切り替え直す
+  let left = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { left = true; return; }
+    if (left) setTimeout(() => { if (!document.hidden) go(); }, 1200);
   });
+  window.addEventListener('pageshow', e => { if (e.persisted) setTimeout(go, 300); });
 </script>
 </body>
 </html>
