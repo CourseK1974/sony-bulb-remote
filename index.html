@@ -402,6 +402,17 @@ attachDrag($('min'), d => bumpSeconds(d * 60));
 attachDrag($('shots'), d => { $('shots').value = clampInput($('shots'), (+$('shots').value || 1) + d); });
 attachDrag($('gap'), d => { $('gap').value = clampInput($('gap'), (+$('gap').value || 1) + d); });
 
+// Safari など Web Bluetooth が使えないブラウザで開いたら、Bluefy で開き直す案内を出す
+if (!navigator.bluetooth) {
+  const n = document.createElement('section');
+  n.style.cssText = 'background:#0a2a4a;border:1px solid #0a84ff;font-size:14px;line-height:1.6';
+  n.innerHTML = 'このブラウザではカメラにつなげません。Bluefy で開いてください。' +
+    '<a href="bluefy://open?url=' + location.origin + location.pathname + '" ' +
+    'style="display:block;text-align:center;margin:8px 0 4px;padding:12px;border-radius:10px;background:#0a84ff;color:#fff;text-decoration:none;font-size:17px">Bluefy で開く</a>' +
+    '<a href="setup.html" style="color:#64d2ff">Bluefy が入っていない・はじめて使うとき（セットアップ）</a>';
+  document.querySelector('main h1').after(n);
+}
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && exposing) log('警告: 露光中にページが裏に回りました');
 });
