@@ -6,7 +6,7 @@
 	<array>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAwiElE
@@ -342,13 +342,13 @@
 			<key>PayloadType</key>
 			<string>com.apple.webClip.managed</string>
 			<key>PayloadUUID</key>
-			<string>FD6013FD-785B-4A2E-A999-394B2A9F6622</string>
+			<string>16F3E513-F59D-4B10-8716-70E937A242FA</string>
 			<key>PayloadVersion</key>
 			<integer>1</integer>
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>bluefy://open?url=https://coursek1974.github.io/sony-bulb-remote/</string>
+			<string>https://coursek1974.github.io/sony-bulb-remote/launch.html</string>
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
@@ -362,7 +362,7 @@
 	<key>PayloadType</key>
 	<string>Configuration</string>
 	<key>PayloadUUID</key>
-	<string>06EDBF6D-9DCB-4DE7-9050-A19CE67F2A4F</string>
+	<string>E0457215-50D7-4535-A8A0-E03489AC0B41</string>
 	<key>PayloadVersion</key>
 	<integer>1</integer>
 </dict>

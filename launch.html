@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="αバルブタイマー">
+<title>αバルブタイマーを開いています</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: -apple-system, "Hiragino Sans", sans-serif; background: #111; color: #eee; text-align: center; }
+  main { padding: 24px; max-width: 360px; }
+  img { width: 96px; height: 96px; border-radius: 22px; }
+  p { font-size: 15px; line-height: 1.7; color: #bbb; }
+  a.btn { display: block; margin: 16px 0 8px; padding: 14px; border-radius: 12px; background: #0a84ff; color: #fff;
+          text-decoration: none; font-size: 18px; }
+  a { color: #64d2ff; }
+</style>
+</head>
+<body>
+<main>
+  <img src="apple-touch-icon.png" alt="">
+  <p>Bluefy でバルブタイマーを開いています…</p>
+  <a class="btn" id="go" href="bluefy://open?url=https://coursek1974.github.io/sony-bulb-remote/">Bluefy で開く</a>
+  <p style="font-size:13px">開かないときは上のボタンを押してください。<br>Bluefy が入っていない場合は <a href="setup.html">セットアップ</a> へ。</p>
+</main>
+<script>
+  // ホーム画面ボタンから開かれたら、すぐ Bluefy に切り替える
+  location.href = document.getElementById('go').href;
+</script>
+</body>
+</html>
