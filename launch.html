@@ -37,6 +37,7 @@
       '<span style="font-size:13px">（画面の下から上にスワイプして止め、この画面を上にはじくと消せます）</span>';
     document.getElementById('help').innerHTML =
       'Bluefy が開かなかったときや、バルブタイマーに戻るときは、上のボタンを押してください。<br>' +
+      'この画面を消しておくと、次からはホーム画面のボタンだけで開きます。<br>' +
       'Bluefy が入っていない場合は <a href="setup.html">セットアップ</a> へ。';
   }
 
@@ -44,13 +45,9 @@
   showDone();
   requestAnimationFrame(() => setTimeout(go, 50));
 
-  // ホーム画面のボタンをもう一度押すと、この画面が（読み込み直さずに）再開されるので、少し見せてから Bluefy へ切り替え直す
-  let left = false;
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { left = true; return; }
-    if (left) setTimeout(() => { if (!document.hidden) go(); }, 1200);
-  });
-  window.addEventListener('pageshow', e => { if (e.persisted) setTimeout(go, 300); });
+  // この画面に戻ってきたとき（アプリ切替画面で触れた、ホーム画面のボタンをもう一度押した など）は、
+  // 自動では Bluefy を開かない。開くたびに Bluefy に新しいタブができてしまうため。
+  // 必要なときは画面のボタンで開く。
 </script>
 </body>
 </html>
